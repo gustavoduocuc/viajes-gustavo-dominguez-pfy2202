@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
+import { isAbortError } from './isAbortError';
 
 const loadingState = { status: 'loading', data: null, error: null };
-
-function isAbort(error) {
-  return error instanceof DOMException && error.name === 'AbortError';
-}
 
 function toSuccessState(data) {
   const isEmpty = Array.isArray(data) && data.length === 0;
@@ -26,7 +23,7 @@ export function useRemoteData(load, dependencies) {
         }
       })
       .catch(function showError(error) {
-        if (controller.signal.aborted || isAbort(error)) {
+        if (controller.signal.aborted || isAbortError(error)) {
           return;
         }
         setState({ status: 'error', data: null, error });
