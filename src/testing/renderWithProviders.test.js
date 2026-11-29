@@ -37,14 +37,14 @@ describe('The renderWithProviders helper', () => {
   });
 
   it('starts every render with an empty cache', async () => {
-    const first = renderWithProviders({ ui: <FlightCount /> });
+    const { client: firstClient, unmount } = renderWithProviders({ ui: <FlightCount /> });
     await screen.findByText('3 vuelos');
-    first.unmount();
+    unmount();
 
-    const second = renderWithProviders({ ui: <FlightCount /> });
+    const { client: secondClient } = renderWithProviders({ ui: <FlightCount /> });
 
     expect(screen.getByText('loading')).toBeInTheDocument();
-    expect(second.client.cache.extract()).not.toEqual(first.client.cache.extract());
+    expect(secondClient.cache.extract()).not.toEqual(firstClient.cache.extract());
     expect(await screen.findByText('3 vuelos')).toBeInTheDocument();
   });
 

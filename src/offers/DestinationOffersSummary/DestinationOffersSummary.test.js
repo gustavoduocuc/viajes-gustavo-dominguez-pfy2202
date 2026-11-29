@@ -1,17 +1,16 @@
 import { screen, within } from '@testing-library/react';
-import { getDestinationOffers } from '../../graphql/queries';
-import { mockDestinationsApi } from '../../testing/mockDestinationsApi';
-import { offersMock, serverErrorMock } from '../../testing/offersMocks';
-import { renderAt } from '../../testing/renderAt';
+import { offersFailWith, respondsSlowly } from '../../mocks/scenarios';
+import { server } from '../../mocks/server';
+import { renderWithProviders } from '../../testing/renderWithProviders';
 
-async function openSummary(slug, mocks) {
-  mockDestinationsApi();
-  renderAt(`/destinos/${slug}`, { mocks });
+async function openSummary(slug, handlers = []) {
+  server.use(...handlers);
+  renderWithProviders({ path: `/destinos/${slug}` });
   return screen.findByRole('heading', { level: 2, name: 'Vuelos y hoteles' });
 }
 
 test('the summary shows the counts and the from prices', async () => {
-  await openSummary('cusco', [offersMock('cusco')]);
+  await openSummary('cusco');
 
   expect(await screen.findByText('3 vuelos')).toBeInTheDocument();
   expect(screen.getByText('3 hoteles')).toBeInTheDocument();
@@ -23,14 +22,14 @@ test('the summary shows the counts and the from prices', async () => {
 });
 
 test('the summary loads with a single combined request', async () => {
-  await openSummary('cusco', [offersMock('cusco')]);
+  await openSummary('cusco');
   await screen.findByText('3 vuelos');
 
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('a destination with everything sold out says so instead of a price', async () => {
-  await openSummary('ciudad-del-cabo', [offersMock('ciudad-del-cabo')]);
+  await openSummary('ciudad-del-cabo');
 
   expect(await screen.findByText('2 hoteles')).toBeInTheDocument();
   expect(screen.getByText('Sin disponibilidad')).toBeInTheDocument();
@@ -38,20 +37,20 @@ test('a destination with everything sold out says so instead of a price', async 
 });
 
 test('the destination without offers shows the empty state and no error', async () => {
-  await openSummary('isla-de-pascua', [offersMock('isla-de-pascua')]);
+  await openSummary('isla-de-pascua');
 
   expect(await screen.findByText('Este destino aún no tiene vuelos ni hoteles.')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('an api error is shown as an alert', async () => {
-  await openSummary('cusco', [serverErrorMock(getDestinationOffers, { destination: 'cusco' })]);
+  await openSummary('cusco', offersFailWith('Error simulado del servidor GraphQL.'));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Error simulado del servidor GraphQL.');
 });
 
 test('the summary shows a loading message first', async () => {
-  await openSummary('cusco', [{ ...offersMock('cusco'), delay: 100 }]);
+  await openSummary('cusco', [respondsSlowly('GetDestinationOffers', 100)]);
 
   expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Cargando ofertas…');
   expect(await screen.findByText('3 vuelos')).toBeInTheDocument();

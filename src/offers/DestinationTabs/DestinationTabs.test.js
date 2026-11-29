@@ -1,11 +1,10 @@
 import { screen, within } from '@testing-library/react';
-import { mockDestinationsApi } from '../../testing/mockDestinationsApi';
-import { flightsMock, hotelsMock, offersMock } from '../../testing/offersMocks';
-import { renderAt } from '../../testing/renderAt';
+import { server } from '../../mocks/server';
+import { renderWithProviders } from '../../testing/renderWithProviders';
 
-async function openTabs(path, mocks) {
-  mockDestinationsApi();
-  renderAt(path, { mocks });
+async function openTabs(path, handlers = []) {
+  server.use(...handlers);
+  renderWithProviders({ path: path });
   return screen.findByRole('navigation', { name: 'Secciones del destino' });
 }
 
@@ -17,7 +16,7 @@ function currentTabs(tabs) {
 }
 
 test('the destination has three tabs linked to its routes', async () => {
-  const tabs = await openTabs('/destinos/cusco', [offersMock('cusco')]);
+  const tabs = await openTabs('/destinos/cusco');
 
   expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
     '/destinos/cusco',
@@ -28,19 +27,19 @@ test('the destination has three tabs linked to its routes', async () => {
 });
 
 test('only the summary is current on the destination index', async () => {
-  const tabs = await openTabs('/destinos/cusco', [offersMock('cusco')]);
+  const tabs = await openTabs('/destinos/cusco');
 
   expect(currentTabs(tabs)).toEqual(['Resumen']);
 });
 
 test('only flights is current on the flights route', async () => {
-  const tabs = await openTabs('/destinos/cusco/vuelos', [flightsMock('cusco')]);
+  const tabs = await openTabs('/destinos/cusco/vuelos');
 
   expect(currentTabs(tabs)).toEqual(['Vuelos']);
 });
 
 test('only hotels is current on the hotels route', async () => {
-  const tabs = await openTabs('/destinos/cusco/hoteles', [hotelsMock('cusco')]);
+  const tabs = await openTabs('/destinos/cusco/hoteles');
 
   expect(currentTabs(tabs)).toEqual(['Hoteles']);
 });

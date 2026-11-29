@@ -1,11 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readStoredTrip, tripStorageKey, writeStoredTrip } from '../tripStorage';
-import { renderAt } from '../../testing/renderAt';
+import { renderWithProviders } from '../../testing/renderWithProviders';
 import { cuscoFlightId, cuscoHotelId, storeTrip } from '../../testing/tripFixtures';
 
 function openTrip() {
-  renderAt('/mi-viaje');
+  renderWithProviders({ path: '/mi-viaje' });
   return screen.findByRole('heading', { level: 1, name: 'Mi viaje' });
 }
 

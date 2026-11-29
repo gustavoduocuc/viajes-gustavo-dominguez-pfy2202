@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { screen } from '@testing-library/react';
-import { graphql, HttpResponse } from 'msw';
+import { graphql } from 'msw';
 import { offersFailWith } from '../mocks/scenarios';
 import { server } from '../mocks/server';
 import { getFlights } from '../graphql/queries';
