@@ -53,4 +53,10 @@ describe('The renderWithProviders helper', () => {
 
     expect(await screen.findByText('3 vuelos')).toBeInTheDocument();
   });
+
+  it('keeps the app under a base path when one is given', async () => {
+    renderWithProviders({ path: '/destinos/kioto', basename: '/viajes' });
+
+    expect(await screen.findByRole('link', { name: 'Destinos' })).toHaveAttribute('href', '/viajes/destinos');
+  });
 });

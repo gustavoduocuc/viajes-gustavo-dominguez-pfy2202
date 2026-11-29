@@ -1,10 +1,6 @@
-import { MockedProvider } from '@apollo/client/testing/react';
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { screen } from '@testing-library/react';
+import { renderWithProviders } from '../testing/renderWithProviders';
 import { storeTrip } from '../testing/tripFixtures';
-import { mockDestinationsApi } from '../testing/mockDestinationsApi';
-import { hotelsMock, offersMock } from '../testing/offersMocks';
-import { routes } from './routes';
 import { getRouterBasename } from './routerBasename';
 
 const publishedBase = '/viajes-gustavo-dominguez-pfy2202';
@@ -19,17 +15,8 @@ test('a public url becomes the router base without a trailing slash', () => {
   expect(getRouterBasename(`${publishedBase}/`)).toBe(publishedBase);
 });
 
-function renderPublished(path, mocks = [offersMock('kioto')]) {
-  mockDestinationsApi();
-  const router = createMemoryRouter(routes, {
-    basename: publishedBase,
-    initialEntries: [`${publishedBase}${path}`],
-  });
-  render(
-    <MockedProvider mocks={mocks}>
-      <RouterProvider router={router} />
-    </MockedProvider>
-  );
+function renderPublished(path) {
+  renderWithProviders({ path, basename: publishedBase });
 }
 
 test('the root address under the base opens home', async () => {
@@ -64,7 +51,7 @@ test('a deep link under the base opens that destination', async () => {
 });
 
 test('a nested section under the base opens directly', async () => {
-  renderPublished('/destinos/cusco/hoteles', [hotelsMock('cusco')]);
+  renderPublished('/destinos/cusco/hoteles');
 
   expect(await screen.findByText('3 hoteles')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Hoteles' })).toHaveAttribute(

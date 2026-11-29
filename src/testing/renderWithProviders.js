@@ -13,11 +13,15 @@ function createTestClient() {
   });
 }
 
-// Sin options.ui renderiza la app completa en options.path; con options.ui, solo ese componente.
+// options.basename simula el subpath publicado. Sin options.ui renderiza la app completa en options.path; con options.ui, solo ese componente.
 // Los providers de la app (TripProvider) viven en AppShell, dentro de las rutas.
 export function renderWithProviders(options = {}) {
   const client = createTestClient();
-  const router = createMemoryRouter(routes, { initialEntries: [options.path ?? '/'] });
+  const basename = options.basename ?? '';
+  const router = createMemoryRouter(routes, {
+    basename: basename || '/',
+    initialEntries: [`${basename}${options.path ?? '/'}`],
+  });
   const content = options.ui ?? <RouterProvider router={router} />;
   const view = render(<ApolloProvider client={client}>{content}</ApolloProvider>);
   return { ...view, client, router };
