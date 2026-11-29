@@ -1,24 +1,35 @@
+import { http, HttpResponse } from 'msw';
+import { server } from '../mocks/server';
+import { destinationsFailWith, neverResponds } from '../mocks/scenarios';
 import { ApiError } from './ApiError';
 import { fetchDestination, fetchDestinations } from './destinationsApi';
-import { jsonResponse, mockFetch } from '../testing/mockFetch';
 
 test('the list is requested from its endpoint with the signal', async () => {
-  mockFetch({ '/api/destinations': jsonResponse(200, [{ slug: 'cusco' }]) });
-  const controller = new AbortController();
+  let requestedUrl;
+  server.use(
+    http.get('/api/destinations', (info) => {
+      requestedUrl = new URL(info.request.url).pathname;
+      return HttpResponse.json([{ slug: 'cusco' }]);
+    })
+  );
 
-  await expect(fetchDestinations({ signal: controller.signal })).resolves.toEqual([{ slug: 'cusco' }]);
-  expect(global.fetch).toHaveBeenCalledWith('/api/destinations', { signal: controller.signal });
+  await expect(fetchDestinations()).resolves.toEqual([{ slug: 'cusco' }]);
+  expect(requestedUrl).toBe('/api/destinations');
+
+  server.use(neverResponds('/api/destinations'));
+  const controller = new AbortController();
+  const pending = fetchDestinations({ signal: controller.signal });
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
 });
 
 test('the detail encodes the slug in the path', async () => {
-  mockFetch({ '/api/destinations/a%20b': jsonResponse(200, { slug: 'a b' }) });
+  server.use(http.get('/api/destinations/:slug', (info) => HttpResponse.json({ slug: info.params.slug })));
 
   await expect(fetchDestination('a b')).resolves.toEqual({ slug: 'a b' });
 });
 
 test('a 404 becomes an ApiError with message and status', async () => {
-  mockFetch({ '/api/destinations/x': jsonResponse(404, { message: 'El destino «x» no existe.' }) });
-
   const failure = await fetchDestination('x').catch((error) => error);
 
   expect(failure).toBeInstanceOf(ApiError);
@@ -26,7 +37,7 @@ test('a 404 becomes an ApiError with message and status', async () => {
 });
 
 test('a 500 becomes an ApiError with its status', async () => {
-  mockFetch({ '/api/destinations': jsonResponse(500, { message: 'Error simulado del servidor.' }) });
+  server.use(destinationsFailWith(500));
 
   const failure = await fetchDestinations().catch((error) => error);
 
