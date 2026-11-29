@@ -50,21 +50,22 @@ export function offersFailWith(message) {
   );
 }
 
-// Una ruta REST ("/api/...") o una operación GraphQL ("GetFlights") que nunca responde.
-export function neverResponds(pathOrOperation) {
+// pathOrOperation: una ruta REST ("/api/...") o una operación GraphQL ("GetFlights").
+function handlerFor(pathOrOperation, resolver) {
   if (pathOrOperation.startsWith('/')) {
-    return http.get(pathOrOperation, () => delay('infinite'));
+    return http.get(pathOrOperation, resolver);
   }
-  return graphql.query(pathOrOperation, () => delay('infinite'));
+  return graphql.query(pathOrOperation, resolver);
 }
 
-// Espera y luego deja que responda el handler por defecto (para ver el estado de carga y después los datos).
+// Nunca responde: sirve para ver el estado de carga o la cancelación.
+export function neverResponds(pathOrOperation) {
+  return handlerFor(pathOrOperation, () => delay('infinite'));
+}
+
+// Espera y luego deja que responda el handler por defecto (carga primero, datos después).
 export function respondsSlowly(pathOrOperation, milliseconds) {
-  const wait = async () => {
+  return handlerFor(pathOrOperation, async () => {
     await delay(milliseconds);
-  };
-  if (pathOrOperation.startsWith('/')) {
-    return http.get(pathOrOperation, wait);
-  }
-  return graphql.query(pathOrOperation, wait);
+  });
 }

@@ -1,4 +1,5 @@
 import { handlers } from './handlers';
+import { destinationsFailWith } from './scenarios';
 import { server } from './server';
 
 describe('The Mock Server', () => {
@@ -33,12 +34,17 @@ describe('The Mock Server', () => {
     consoleError.mockRestore();
   });
 
-  it('forgets one-off handlers between tests (first)', async () => {
-    server.use(handlers[0]);
-    expect(server.listHandlers().length).toBe(handlers.length + 1);
+  it('uses a one-off scenario only inside the test that asks for it', async () => {
+    server.use(destinationsFailWith(500));
+
+    const response = await fetch('/api/destinations');
+
+    expect(response.status).toBe(500);
   });
 
-  it('forgets one-off handlers between tests (second)', () => {
-    expect(server.listHandlers()).toHaveLength(handlers.length);
+  it('answers with the default handlers in the next test', async () => {
+    const response = await fetch('/api/destinations');
+
+    expect(response.status).toBe(200);
   });
 });
