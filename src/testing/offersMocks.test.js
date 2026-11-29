@@ -1,8 +1,11 @@
+import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-import { MockedProvider } from '@apollo/client/testing/react';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { graphql, HttpResponse } from 'msw';
+import { offersFailWith } from '../mocks/scenarios';
+import { server } from '../mocks/server';
 import { getFlights } from '../graphql/queries';
-import { flightsMock, hotelsMock, offersMock, serverErrorMock } from './offersMocks';
+import { renderWithProviders } from './renderWithProviders';
 
 function FlightCount(props) {
   const result = useQuery(getFlights, { variables: props.variables });
@@ -15,29 +18,38 @@ function FlightCount(props) {
   return <p>{result.data.flights.length} vuelos</p>;
 }
 
-test('a flights mock answers the query with the same variables', async () => {
-  render(
-    <MockedProvider mocks={[flightsMock('cusco')]}>
-      <FlightCount variables={{ destination: 'cusco' }} />
-    </MockedProvider>
-  );
+test('the flights handler answers the query with the same variables', async () => {
+  renderWithProviders({ ui: <FlightCount variables={{ destination: 'cusco' }} /> });
 
   expect(await screen.findByText('3 vuelos')).toBeInTheDocument();
 });
 
-test('an error mock reaches the component as an error message', async () => {
-  const mock = serverErrorMock(getFlights, { destination: 'cusco' }, 'Fallo de prueba');
-  render(
-    <MockedProvider mocks={[mock]}>
-      <FlightCount variables={{ destination: 'cusco' }} />
-    </MockedProvider>
-  );
+test('an error scenario reaches the component as an error message', async () => {
+  server.use(...offersFailWith('Fallo de prueba'));
+
+  renderWithProviders({ ui: <FlightCount variables={{ destination: 'cusco' }} /> });
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Fallo de prueba');
 });
 
-test('the other mock builders include their variables', () => {
-  expect(hotelsMock('roma', true).request.variables).toEqual({ destination: 'roma', onlyAvailable: true });
-  expect(hotelsMock('roma').request.variables).toEqual({ destination: 'roma' });
-  expect(offersMock('kioto').request.variables).toEqual({ destination: 'kioto' });
+test('the handlers receive the variables of every offers operation', async () => {
+  const received = {};
+  const record = (name) => (info) => {
+    received[name] = info.variables;
+    return undefined;
+  };
+  server.use(
+    graphql.query('GetHotels', record('hotels')),
+    graphql.query('GetDestinationOffers', record('offers'))
+  );
+  const hotelsQuery = gql`query GetHotels($destination: String!, $onlyAvailable: Boolean) { hotels(destination: $destination, onlyAvailable: $onlyAvailable) { id } }`;
+  const offersQuery = gql`query GetDestinationOffers($destination: String!) { destinationOffers(destination: $destination) { flights { id } } }`;
+
+  const { client } = renderWithProviders({ ui: <p>sin contenido</p> });
+  await client.query({ query: hotelsQuery, variables: { destination: 'roma', onlyAvailable: true } });
+  await client.query({ query: hotelsQuery, variables: { destination: 'roma' }, fetchPolicy: 'network-only' });
+  await client.query({ query: offersQuery, variables: { destination: 'kioto' } });
+
+  expect(received.hotels).toEqual({ destination: 'roma' });
+  expect(received.offers).toEqual({ destination: 'kioto' });
 });

@@ -1,4 +1,6 @@
 import { gql } from '@apollo/client';
+import { graphql, HttpResponse } from 'msw';
+import { server } from '../mocks/server';
 import { createApolloClient } from './client';
 
 const getGreeting = gql`
@@ -8,15 +10,16 @@ const getGreeting = gql`
 `;
 
 test('the client sends its queries to the graphql endpoint', async () => {
-  global.fetch = jest.fn().mockResolvedValue({
-    ok: true,
-    status: 200,
-    headers: new Map([['content-type', 'application/json']]),
-    text: () => Promise.resolve(JSON.stringify({ data: { greeting: 'hola' } })),
-  });
+  let requestedPath;
+  server.use(
+    graphql.query('GetGreeting', (info) => {
+      requestedPath = new URL(info.request.url).pathname;
+      return HttpResponse.json({ data: { greeting: 'hola' } });
+    })
+  );
 
   const result = await createApolloClient().query({ query: getGreeting });
 
-  expect(global.fetch.mock.calls[0][0]).toBe('/graphql');
+  expect(requestedPath).toBe('/graphql');
   expect(result.data).toEqual({ greeting: 'hola' });
 });

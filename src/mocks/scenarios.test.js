@@ -1,4 +1,4 @@
-import { destinationFailWith, destinationsEmpty, destinationsFailWith, neverResponds, offersEmptyFor, offersFailWith } from './scenarios';
+import { destinationFailWith, destinationsEmpty, destinationsFailWith, neverResponds, offersEmptyFor, offersFailWith, respondsSlowly } from './scenarios';
 import { server } from './server';
 
 function queryOffers(operationName, destination) {
@@ -103,5 +103,25 @@ describe('The Offers Scenarios', () => {
     controller.abort();
 
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('The Slow Scenarios', () => {
+  it('answers with the default data after the waiting time', async () => {
+    server.use(respondsSlowly('/api/destinations', 20));
+    const startedAt = Date.now();
+
+    const response = await fetch('/api/destinations');
+
+    expect(response.status).toBe(200);
+    expect(Date.now() - startedAt).toBeGreaterThanOrEqual(15);
+  });
+
+  it('delays one graphql operation and keeps the default answer', async () => {
+    server.use(respondsSlowly('GetFlights', 20));
+
+    const flights = await queryOffers('GetFlights', 'cusco');
+
+    expect(flights.data.flights.length).toBeGreaterThan(0);
   });
 });

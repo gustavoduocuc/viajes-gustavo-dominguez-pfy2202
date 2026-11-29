@@ -57,3 +57,14 @@ export function neverResponds(pathOrOperation) {
   }
   return graphql.query(pathOrOperation, () => delay('infinite'));
 }
+
+// Espera y luego deja que responda el handler por defecto (para ver el estado de carga y después los datos).
+export function respondsSlowly(pathOrOperation, milliseconds) {
+  const wait = async () => {
+    await delay(milliseconds);
+  };
+  if (pathOrOperation.startsWith('/')) {
+    return http.get(pathOrOperation, wait);
+  }
+  return graphql.query(pathOrOperation, wait);
+}
