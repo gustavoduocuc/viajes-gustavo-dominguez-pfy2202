@@ -21,7 +21,7 @@ Es una demo sin servidor propio: los destinos, vuelos, hoteles y precios son dat
 - Tailwind CSS 3
 - API REST mock con MSW (destinos)
 - API GraphQL mock con MSW y Apollo Client 4 (vuelos y hoteles)
-- Jest y Testing Library para las pruebas
+- Jest, React Testing Library y MSW para las pruebas
 
 ## Instalación y ejecución
 
@@ -31,6 +31,7 @@ Necesitas Node 22 (ver `.nvmrc`).
 npm install
 npm start                    # desarrollo en http://localhost:3000
 npm test -- --watchAll=false # ejecuta las pruebas
+npm run test:coverage        # pruebas con informe de cobertura
 npm run build                # compilación de producción en build/
 ```
 
@@ -144,6 +145,51 @@ Para probar cómo reacciona la app cuando algo falla, en desarrollo (`npm start`
 
 `mockFail` admite un valor a la vez; quítalo con `localStorage.removeItem('mockFail')`.
 En el sitio publicado estos mecanismos están desactivados: `/destinos/error-500` se trata como un destino que no existe.
+
+## Pruebas unitarias
+
+Las pruebas usan **Jest**, **React Testing Library** y **MSW**. Cada prueba vive junto al archivo que prueba (`Componente.test.js`) y las consultas son por rol, texto o etiqueta, como las usaría una persona.
+
+Hoy son 57 suites con 300 pruebas.
+
+```bash
+npm test                     # modo interactivo (vuelve a correr al guardar)
+npm test -- --watchAll=false # una sola pasada
+npm run test:coverage        # una pasada con informe de cobertura (suite completa)
+```
+
+La cobertura solo es válida con la suite completa: si ejecutas un archivo suelto con `--coverage`, el umbral va a fallar porque el resto no se mide.
+
+### Cómo se simula el backend
+
+Ninguna prueba reemplaza `fetch` ni mockea módulos propios: **la red se simula solo con MSW**, con los mismos handlers que usa la app en el navegador (`src/mocks/handlers.js`).
+
+- **Handlers compartidos:** `src/mocks/server.js` levanta un servidor MSW con esos handlers antes de las pruebas, lo reinicia después de cada una y falla si algo pide una URL que no tiene handler. Responde tanto la API REST de destinos como las consultas GraphQL de vuelos y hoteles (el cliente de Apollo es el real, apuntando a `/graphql`).
+- **Escenarios por prueba:** cuando una prueba necesita un caso distinto (error, lista vacía, carga lenta), lo declara con `server.use(...)` y solo vale para esa prueba. En `src/mocks/scenarios.js` hay fábricas listas, por ejemplo:
+
+```js
+server.use(destinationsFailWith(500));      // la lista de destinos responde 500
+server.use(...offersEmptyFor('cusco'));     // Cusco sin vuelos ni hoteles
+server.use(neverResponds('GetFlights'));    // la consulta de vuelos queda cargando
+```
+
+- **Sin esperas:** en las pruebas los retardos de los handlers son 0, así que la suite corre en unos 6 segundos.
+- **Render:** `renderWithProviders` (en `src/testing/`) monta la app en la ruta que indiques, con un cliente de Apollo nuevo en cada prueba para que no compartan caché.
+
+### Cobertura
+
+Resultado de `npm run test:coverage` sobre el código de la app (se excluyen solo el arranque del navegador, los ayudantes de prueba y el servidor de pruebas):
+
+| | Stmts | Branch | Funcs | Lines |
+|---|---|---|---|---|
+| Cobertura actual | 100 % | 99,02 % | 100 % | 100 % |
+| Umbral exigido | 90 % | 85 % | 90 % | 90 % |
+
+Si la cobertura baja de ese umbral, el comando falla y también el despliegue, que corre las pruebas antes de compilar. La captura del informe está en [docs/screenshots/cobertura-tabla.jpg](docs/screenshots/cobertura-tabla.jpg) y el detalle, en [docs/testing-evidence.md](docs/testing-evidence.md).
+
+### Cómo se escribieron
+
+El código nuevo y las correcciones se hicieron con TDD: se anotan los casos de simple a complejo, se escribe una prueba que falla, se hace lo mínimo para que pase, se limpia y se revisa qué sigue, con un commit por cada prueba en verde. Se avanza de adentro hacia afuera: funciones puras, luego hooks y providers, luego componentes y por último páginas y rutas. Los nombres de las pruebas describen reglas del negocio («shows», «filters», «keeps») y cada una sigue el orden preparar, actuar y comprobar. Nunca se borra ni se debilita una prueba para que algo pase: si falla, se corrige el código.
 
 ## Estructura de carpetas
 
