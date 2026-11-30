@@ -34,3 +34,8 @@ test('the destination without offers has empty lists', () => {
 test('the combined offers match the individual lists', () => {
   expect(findOffers('kioto')).toEqual({ flights: listFlights('kioto'), hotels: listHotels('kioto') });
 });
+
+test('an unknown destination has no flights nor hotels', () => {
+  expect(listFlights('no-existe')).toEqual([]);
+  expect(listHotels('no-existe', true)).toEqual([]);
+});
