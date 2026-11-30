@@ -69,3 +69,12 @@ test('an abort error is passed through untouched', async () => {
 
   await expect(pending).rejects.toBe(controller.signal.reason);
 });
+
+test('a failed response with a JSON body but no message uses the fallback message', async () => {
+  respondWith(500, { detail: 'sin mensaje' });
+
+  const failure = await getJson('/api/trips').catch((error) => error);
+
+  expect(failure.status).toBe(500);
+  expect(failure.message).toMatch(/servidor/i);
+});
