@@ -68,3 +68,13 @@ test('in production the stored flag is ignored', () => {
     expect(flightsResponse({ destination: 'cusco' }, failingStorage).data.flights).toHaveLength(3);
   });
 });
+
+test('a blocked storage does not make the operations fail', () => {
+  const blockedStorage = {
+    getItem: () => {
+      throw new Error('blocked');
+    },
+  };
+
+  expect(flightsResponse({ destination: 'cusco' }, blockedStorage).data.flights).toHaveLength(3);
+});

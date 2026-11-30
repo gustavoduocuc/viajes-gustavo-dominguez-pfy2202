@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import { graphql, HttpResponse } from 'msw';
 import userEvent from '@testing-library/user-event';
 import { offersFailWith, respondsSlowly } from '../../mocks/scenarios';
 import { server } from '../../mocks/server';
@@ -58,4 +59,33 @@ test('a graphql error is shown as an alert', async () => {
   openHotels('roma', offersFailWith('Error simulado del servidor GraphQL.'));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Error simulado del servidor GraphQL.');
+});
+
+test('a single hotel shows the count in singular', async () => {
+  server.use(
+    graphql.query('GetHotels', () =>
+      HttpResponse.json({
+        data: {
+          hotels: [
+            {
+              __typename: 'Hotel',
+              id: 'h-1',
+              name: 'Hotel Unico',
+              stars: 3,
+              address: 'Calle 1',
+              checkIn: '2027-05-03',
+              checkOut: '2027-05-12',
+              pricePerNight: 90,
+              currency: 'USD',
+              roomsAvailable: 2,
+              amenities: ['Wifi'],
+            },
+          ],
+        },
+      })
+    )
+  );
+  openHotels('roma');
+
+  expect(await screen.findByText('1 hotel')).toBeInTheDocument();
 });

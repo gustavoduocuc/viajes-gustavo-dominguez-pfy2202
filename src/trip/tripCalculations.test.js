@@ -66,3 +66,7 @@ test('different currencies are not added', () => {
 
   expect(result).toMatchObject({ total: null, currency: null, hasMixedCurrencies: true });
 });
+
+test('consecutive dates are one night', () => {
+  expect(calculateNights('2027-03-10', '2027-03-11')).toBe(1);
+});

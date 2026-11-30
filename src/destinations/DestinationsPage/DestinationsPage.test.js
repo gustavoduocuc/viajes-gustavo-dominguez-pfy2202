@@ -61,3 +61,12 @@ test('a failing api shows an alert with a way back', async () => {
   expect(alert).toHaveTextContent('Error simulado del servidor.');
   expect(within(alert).getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/');
 });
+
+test('a filter with a single match shows the count in singular', async () => {
+  renderWithProviders({ path: '/destinos' });
+  await screen.findByText('8 destinos');
+
+  userEvent.selectOptions(screen.getByLabelText('País'), 'Italia');
+
+  expect(screen.getByText('1 destino')).toBeInTheDocument();
+});

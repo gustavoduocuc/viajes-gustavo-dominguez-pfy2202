@@ -71,3 +71,10 @@ test('the trip screen opens directly under the base keeping the stored trip', as
     `${publishedBase}/destinos/cusco/vuelos`
   );
 });
+
+test('the flights section under the base opens directly with its tab marked', async () => {
+  renderPublished('/destinos/cusco/vuelos');
+
+  expect(await screen.findByText('3 vuelos')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Vuelos' })).toHaveAttribute('aria-current', 'page');
+});
