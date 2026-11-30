@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import { graphql, HttpResponse } from 'msw';
 import { offersFailWith, respondsSlowly } from '../../mocks/scenarios';
 import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../testing/renderWithProviders';
@@ -54,4 +55,24 @@ test('the summary shows a loading message first', async () => {
 
   expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Cargando ofertas…');
   expect(await screen.findByText('3 vuelos')).toBeInTheDocument();
+});
+
+test('a destination with one flight and one hotel shows the counts in singular', async () => {
+  server.use(
+    graphql.query('GetDestinationOffers', () =>
+      HttpResponse.json({
+        data: {
+          destinationOffers: {
+            __typename: 'DestinationOffers',
+            flights: [{ __typename: 'Flight', id: 'fl-1', price: 400, currency: 'USD', seatsAvailable: 5 }],
+            hotels: [{ __typename: 'Hotel', id: 'h-1', pricePerNight: 90, currency: 'USD', roomsAvailable: 3 }],
+          },
+        },
+      })
+    )
+  );
+  await openSummary('cusco');
+
+  expect(await screen.findByText('1 vuelo')).toBeInTheDocument();
+  expect(screen.getByText('1 hotel')).toBeInTheDocument();
 });
