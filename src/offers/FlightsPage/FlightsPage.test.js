@@ -81,3 +81,12 @@ test('a graphql unknown destination error is shown as an alert', async () => {
 
   expect(await screen.findByRole('alert')).toHaveTextContent('El destino «cusco» no existe.');
 });
+
+test('a single matching flight shows the count in singular', async () => {
+  openFlights('cusco');
+  await screen.findByText('3 vuelos');
+
+  fireEvent.change(screen.getByLabelText('Salida desde'), { target: { value: '2027-05-15' } });
+
+  expect(await screen.findByText('1 vuelo')).toBeInTheDocument();
+});
