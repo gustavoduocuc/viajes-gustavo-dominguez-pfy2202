@@ -76,3 +76,26 @@ Están en [screenshots](screenshots/) con el formato `<navegador>-<pantalla>.jpg
 
 Del sitio publicado también hay capturas: [destinos](screenshots/publicado-destinos.jpg) y [Mi viaje](screenshots/publicado-mi-viaje.jpg).
 
+## Pruebas unitarias
+
+Además de las pruebas en navegador, la app tiene pruebas unitarias y de componentes con Jest, React Testing Library y MSW. Corren en una sola pasada con `npm run test:coverage` y todas pasan.
+
+| | Antes | Ahora |
+|---|---|---|
+| Suites | 45 | 57 |
+| Pruebas | 232 | 300 |
+| Stmts | 92,53 % | 100 % |
+| Branch | 90,53 % | 99,02 % |
+| Funcs | 94,89 % | 100 % |
+| Lines | 92,22 % | 100 % |
+
+«Antes» es el estado previo a pasar todas las pruebas a MSW y a cerrar los huecos de cobertura. El informe actual se calcula sobre el código de la app: no cuenta el arranque del navegador, los ayudantes de prueba ni el servidor de pruebas.
+
+- **Backend simulado con MSW:** las pruebas de la API REST y de GraphQL usan los mismos handlers que la app; los errores, las listas vacías y la carga lenta se declaran en cada prueba.
+- **Qué se añadió para cerrar huecos:** textos en singular («1 vuelo», «1 hotel», «1 estrella»), hotel agotado, persistencia del viaje, rutas con subpath, componentes de interfaz (botón, tarjeta, campos) y casos límite de la API simulada.
+- **Umbral:** el proyecto exige 90 % en sentencias, funciones y líneas y 85 % en ramas; si baja, fallan las pruebas y el despliegue.
+- **Ramas no cubiertas:** tres mensajes de respaldo para errores sin texto en Inicio, Destinos y el detalle. La red siempre entrega un mensaje, así que son inalcanzables y no se fuerzan.
+
+| Resumen | Tabla de cobertura |
+|---|---|
+| ![Resumen de las pruebas](screenshots/pruebas-resumen.jpg) | [Informe completo por archivo](screenshots/cobertura-tabla.jpg) |
