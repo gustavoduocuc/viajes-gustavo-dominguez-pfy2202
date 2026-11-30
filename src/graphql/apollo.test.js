@@ -1,7 +1,9 @@
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-import { MockedProvider } from '@apollo/client/testing/react';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { graphql, HttpResponse } from 'msw';
+import { server } from '../mocks/server';
+import { renderWithProviders } from '../testing/renderWithProviders';
 
 const getGreeting = gql`
   query GetGreeting {
@@ -14,14 +16,10 @@ function Greeting() {
   return <p>{result.loading ? 'loading' : result.data.greeting}</p>;
 }
 
-test('a query with MockedProvider shows its data', async () => {
-  const mocks = [{ request: { query: getGreeting }, result: { data: { greeting: 'hola' } } }];
+test('a query with the real client shows its data', async () => {
+  server.use(graphql.query('GetGreeting', () => HttpResponse.json({ data: { greeting: 'hola' } })));
 
-  render(
-    <MockedProvider mocks={mocks}>
-      <Greeting />
-    </MockedProvider>
-  );
+  renderWithProviders({ ui: <Greeting /> });
 
   expect(screen.getByText('loading')).toBeInTheDocument();
   expect(await screen.findByText('hola')).toBeInTheDocument();

@@ -1,12 +1,13 @@
 import { delay, graphql, http, HttpResponse } from 'msw';
+import { mockDelay } from './delays';
 import { destinationResponse, listDestinationsResponse } from './destinationResponses';
 import { destinationOffersResponse, flightsResponse, hotelsResponse } from './offersResponses';
 
-const destinationsDelayMs = 600;
-const destinationDelayMs = 400;
-const flightsDelayMs = 500;
-const hotelsDelayMs = 500;
-const offersDelayMs = 700;
+const destinationsDelayMs = mockDelay(600);
+const destinationDelayMs = mockDelay(400);
+const flightsDelayMs = mockDelay(500);
+const hotelsDelayMs = mockDelay(500);
+const offersDelayMs = mockDelay(700);
 
 // Fallos simulados (solo en desarrollo): ver destinationResponses.js.
 // REST — detalle: abrir /destinos/error-500. Lista: localStorage.mockFail = 'destinations'.

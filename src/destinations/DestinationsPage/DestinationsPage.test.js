@@ -1,12 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { jsonResponse } from '../../testing/mockFetch';
-import { mockDestinationsApi, neverResolves } from '../../testing/mockDestinationsApi';
-import { renderAt } from '../../testing/renderAt';
+import { destinationsEmpty, destinationsFailWith, neverResponds } from '../../mocks/scenarios';
+import { server } from '../../mocks/server';
+import { renderWithProviders } from '../../testing/renderWithProviders';
 
 test('the listing shows every destination with unfiltered selects', async () => {
-  mockDestinationsApi();
-  renderAt('/destinos');
+  renderWithProviders({ path: '/destinos' });
 
   expect(await screen.findByText('8 destinos')).toBeInTheDocument();
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(8);
@@ -15,16 +14,15 @@ test('the listing shows every destination with unfiltered selects', async () => 
 });
 
 test('the listing shows a loading message first', () => {
-  mockDestinationsApi({ '/api/destinations': neverResolves });
-  renderAt('/destinos');
+  server.use(neverResponds('/api/destinations'));
+  renderWithProviders({ path: '/destinos' });
 
   expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Cargando destinos…');
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
 });
 
 test('filtering by region keeps only that region and updates the count', async () => {
-  mockDestinationsApi();
-  renderAt('/destinos');
+  renderWithProviders({ path: '/destinos' });
   await screen.findByText('8 destinos');
 
   userEvent.selectOptions(screen.getByLabelText('Región'), 'Europa');
@@ -35,8 +33,7 @@ test('filtering by region keeps only that region and updates the count', async (
 });
 
 test('filters with no match show an empty message that can be cleared', async () => {
-  mockDestinationsApi();
-  renderAt('/destinos');
+  renderWithProviders({ path: '/destinos' });
   await screen.findByText('8 destinos');
 
   userEvent.selectOptions(screen.getByLabelText('Región'), 'Europa');
@@ -49,16 +46,16 @@ test('filters with no match show an empty message that can be cleared', async ()
 });
 
 test('an empty api list shows the empty state', async () => {
-  mockDestinationsApi({ '/api/destinations': () => jsonResponse(200, []) });
-  renderAt('/destinos');
+  server.use(destinationsEmpty());
+  renderWithProviders({ path: '/destinos' });
 
   expect(await screen.findByText('No hay destinos disponibles.')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('a failing api shows an alert with a way back', async () => {
-  mockDestinationsApi({ '/api/destinations': () => jsonResponse(500, { message: 'Error simulado del servidor.' }) });
-  renderAt('/destinos');
+  server.use(destinationsFailWith(500));
+  renderWithProviders({ path: '/destinos' });
 
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent('Error simulado del servidor.');

@@ -56,7 +56,15 @@
   },
   "jest": {
     "transformIgnorePatterns": [
-      "/node_modules/(?!(@apollo/client|@wry|optimism|rxjs|graphql-tag|tslib)/)"
-    ]
+      "/node_modules/(?!(@apollo/client|@wry|optimism|rxjs|graphql-tag|tslib|rettime|until-async|@open-draft)/)"
+    ],
+    "moduleNameMapper": {
+      "^msw/node$": "<rootDir>/node_modules/msw/lib/node/index.js",
+      "^msw$": "<rootDir>/node_modules/msw/lib/core/index.js",
+      "^@mswjs/interceptors$": "<rootDir>/node_modules/@mswjs/interceptors/lib/node/index.cjs",
+      "^@mswjs/interceptors/ClientRequest$": "<rootDir>/node_modules/@mswjs/interceptors/lib/node/interceptors/ClientRequest/index.cjs",
+      "^@mswjs/interceptors/XMLHttpRequest$": "<rootDir>/node_modules/@mswjs/interceptors/lib/node/interceptors/XMLHttpRequest/index.cjs",
+      "^@mswjs/interceptors/fetch$": "<rootDir>/node_modules/@mswjs/interceptors/lib/node/interceptors/fetch/index.cjs"
+    }
   }
 }

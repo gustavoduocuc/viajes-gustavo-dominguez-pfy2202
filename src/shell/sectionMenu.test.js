@@ -1,7 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { mockDestinationsApi } from '../testing/mockDestinationsApi';
-import { offersMock } from '../testing/offersMocks';
-import { renderAt } from '../testing/renderAt';
+import { renderWithProviders } from '../testing/renderWithProviders';
 import { cuscoFlightId, cuscoHotelId, storeTrip } from '../testing/tripFixtures';
 
 async function readMenu() {
@@ -15,8 +13,7 @@ function markedLinks(menu) {
 }
 
 test('the menu has Inicio, Destinos and Mi viaje in order', async () => {
-  mockDestinationsApi();
-  renderAt('/');
+  renderWithProviders({ path: '/' });
 
   const menu = await readMenu();
 
@@ -24,8 +21,7 @@ test('the menu has Inicio, Destinos and Mi viaje in order', async () => {
 });
 
 test('only Inicio is marked on the home page', async () => {
-  mockDestinationsApi();
-  renderAt('/');
+  renderWithProviders({ path: '/' });
 
   const marked = markedLinks(await readMenu());
 
@@ -34,8 +30,7 @@ test('only Inicio is marked on the home page', async () => {
 });
 
 test('Destinos stays marked on a destination detail', async () => {
-  mockDestinationsApi();
-  renderAt('/destinos/kioto', { mocks: [offersMock('kioto')] });
+  renderWithProviders({ path: '/destinos/kioto' });
 
   const marked = markedLinks(await readMenu());
 
@@ -44,8 +39,7 @@ test('Destinos stays marked on a destination detail', async () => {
 });
 
 test('an unknown address shows the not found notice inside the shell', async () => {
-  mockDestinationsApi();
-  renderAt('/viajes-a-marte');
+  renderWithProviders({ path: '/viajes-a-marte' });
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/');
@@ -53,8 +47,7 @@ test('an unknown address shows the not found notice inside the shell', async () 
 });
 
 test('Mi viaje has no indicator when the trip is empty', async () => {
-  mockDestinationsApi();
-  renderAt('/');
+  renderWithProviders({ path: '/' });
 
   const menu = await readMenu();
 
@@ -63,8 +56,7 @@ test('Mi viaje has no indicator when the trip is empty', async () => {
 
 test('Mi viaje shows how many elements the trip has', async () => {
   storeTrip('cusco', { flightId: cuscoFlightId });
-  mockDestinationsApi();
-  renderAt('/');
+  renderWithProviders({ path: '/' });
 
   const menu = await readMenu();
 
@@ -74,8 +66,7 @@ test('Mi viaje shows how many elements the trip has', async () => {
 
 test('Mi viaje shows 2 with a flight and a hotel', async () => {
   storeTrip('cusco', { flightId: cuscoFlightId, hotelId: cuscoHotelId });
-  mockDestinationsApi();
-  renderAt('/');
+  renderWithProviders({ path: '/' });
 
   const menu = await readMenu();
 
@@ -83,8 +74,7 @@ test('Mi viaje shows 2 with a flight and a hotel', async () => {
 });
 
 test('only Mi viaje is marked on the trip screen', async () => {
-  mockDestinationsApi();
-  renderAt('/mi-viaje');
+  renderWithProviders({ path: '/mi-viaje' });
 
   const marked = markedLinks(await readMenu());
 

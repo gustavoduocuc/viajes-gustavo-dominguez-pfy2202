@@ -1,11 +1,10 @@
 import { screen, within } from '@testing-library/react';
-import { jsonResponse } from '../../testing/mockFetch';
-import { mockDestinationsApi, neverResolves } from '../../testing/mockDestinationsApi';
-import { renderAt } from '../../testing/renderAt';
+import { destinationsEmpty, destinationsFailWith, neverResponds } from '../../mocks/scenarios';
+import { server } from '../../mocks/server';
+import { renderWithProviders } from '../../testing/renderWithProviders';
 
 test('home shows three featured destinations and the explore link', async () => {
-  mockDestinationsApi();
-  renderAt('/');
+  renderWithProviders({ path: '/' });
 
   expect(screen.getByRole('heading', { level: 1, name: 'Agencia de viajes' })).toBeInTheDocument();
   const featured = await screen.findByRole('heading', { level: 3, name: 'Cusco' });
@@ -16,15 +15,15 @@ test('home shows three featured destinations and the explore link', async () => 
 });
 
 test('home shows a loading message while waiting', () => {
-  mockDestinationsApi({ '/api/destinations': neverResolves });
-  renderAt('/');
+  server.use(neverResponds('/api/destinations'));
+  renderWithProviders({ path: '/' });
 
   expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Cargando destinos destacados…');
 });
 
 test('home keeps its title and link when the api fails', async () => {
-  mockDestinationsApi({ '/api/destinations': () => jsonResponse(500, { message: 'Error simulado del servidor.' }) });
-  renderAt('/');
+  server.use(destinationsFailWith(500));
+  renderWithProviders({ path: '/' });
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Error simulado del servidor.');
   expect(screen.getByRole('heading', { level: 1, name: 'Agencia de viajes' })).toBeInTheDocument();
@@ -32,8 +31,8 @@ test('home keeps its title and link when the api fails', async () => {
 });
 
 test('home tells there are no featured destinations when the list is empty', async () => {
-  mockDestinationsApi({ '/api/destinations': () => jsonResponse(200, []) });
-  renderAt('/');
+  server.use(destinationsEmpty());
+  renderWithProviders({ path: '/' });
 
   const main = screen.getByRole('main');
   expect(await within(main).findByText('Aún no hay destinos destacados.')).toBeInTheDocument();

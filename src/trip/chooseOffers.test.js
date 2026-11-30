@@ -1,16 +1,11 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { mockDestinationsApi } from '../testing/mockDestinationsApi';
-import { flightsMock, hotelsMock } from '../testing/offersMocks';
-import { renderAt } from '../testing/renderAt';
+import { renderWithProviders } from '../testing/renderWithProviders';
 
 async function openFlights(slug) {
-  mockDestinationsApi();
-  const view = renderAt(`/destinos/${slug}/vuelos`, {
-    mocks: [flightsMock('cusco'), flightsMock('roma'), hotelsMock('cusco'), hotelsMock('roma')],
-  });
+  const view = renderWithProviders({ path: `/destinos/${slug}/vuelos` });
   await screen.findByRole('heading', { level: 2, name: 'Vuelos' });
-  return view;
+  return view.router;
 }
 
 async function goTo(router, path) {

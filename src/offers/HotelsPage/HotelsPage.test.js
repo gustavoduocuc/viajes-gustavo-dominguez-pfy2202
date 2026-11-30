@@ -1,17 +1,16 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { getHotels } from '../../graphql/queries';
-import { mockDestinationsApi } from '../../testing/mockDestinationsApi';
-import { hotelsMock, serverErrorMock } from '../../testing/offersMocks';
-import { renderAt } from '../../testing/renderAt';
+import { offersFailWith, respondsSlowly } from '../../mocks/scenarios';
+import { server } from '../../mocks/server';
+import { renderWithProviders } from '../../testing/renderWithProviders';
 
-function openHotels(slug, mocks) {
-  mockDestinationsApi();
-  renderAt(`/destinos/${slug}/hoteles`, { mocks });
+function openHotels(slug, handlers = []) {
+  server.use(...handlers);
+  renderWithProviders({ path: `/destinos/${slug}/hoteles` });
 }
 
 test('the hotels of the destination are listed, sold out ones included', async () => {
-  openHotels('roma', [hotelsMock('roma')]);
+  openHotels('roma');
 
   expect(await screen.findByText('3 hoteles')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 3, name: 'Hotel Trastevere' })).toBeInTheDocument();
@@ -20,14 +19,14 @@ test('the hotels of the destination are listed, sold out ones included', async (
 });
 
 test('it shows a loading message first', async () => {
-  openHotels('roma', [{ ...hotelsMock('roma'), delay: 100 }]);
+  openHotels('roma', [respondsSlowly('GetHotels', 100)]);
 
   expect(await screen.findByText('Cargando hoteles…')).toBeInTheDocument();
   expect(await screen.findByText('3 hoteles')).toBeInTheDocument();
 });
 
 test('only available hides the sold out hotels and updates the count', async () => {
-  openHotels('roma', [hotelsMock('roma'), hotelsMock('roma', true)]);
+  openHotels('roma');
   await screen.findByText('3 hoteles');
 
   userEvent.click(screen.getByRole('checkbox', { name: 'Solo disponibles' }));
@@ -38,7 +37,7 @@ test('only available hides the sold out hotels and updates the count', async () 
 });
 
 test('only available on a fully sold out destination shows the filter empty message', async () => {
-  openHotels('ciudad-del-cabo', [hotelsMock('ciudad-del-cabo'), hotelsMock('ciudad-del-cabo', true)]);
+  openHotels('ciudad-del-cabo');
   await screen.findByText('2 hoteles');
 
   userEvent.click(screen.getByRole('checkbox', { name: 'Solo disponibles' }));
@@ -49,14 +48,14 @@ test('only available on a fully sold out destination shows the filter empty mess
 });
 
 test('the destination without hotels shows the empty state', async () => {
-  openHotels('isla-de-pascua', [hotelsMock('isla-de-pascua')]);
+  openHotels('isla-de-pascua');
 
   expect(await screen.findByText('Este destino aún no tiene hoteles.')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('a graphql error is shown as an alert', async () => {
-  openHotels('roma', [serverErrorMock(getHotels, { destination: 'roma' })]);
+  openHotels('roma', offersFailWith('Error simulado del servidor GraphQL.'));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Error simulado del servidor GraphQL.');
 });

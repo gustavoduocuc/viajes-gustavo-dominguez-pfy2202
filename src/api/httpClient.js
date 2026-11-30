@@ -1,12 +1,9 @@
 import { ApiError } from './ApiError';
+import { isAbortError } from './isAbortError';
 
 const networkMessage = 'No se pudo conectar con el servidor. Revisa tu conexión.';
 const serverMessage = 'El servidor respondió con un error.';
 const invalidBodyMessage = 'La respuesta del servidor no es válida.';
-
-function isAbort(error) {
-  return error instanceof DOMException && error.name === 'AbortError';
-}
 
 async function readErrorMessage(response) {
   try {
@@ -22,7 +19,7 @@ export async function getJson(path, options = {}) {
   try {
     response = await fetch(path, { signal: options.signal });
   } catch (error) {
-    if (isAbort(error)) {
+    if (isAbortError(error)) {
       throw error;
     }
     throw new ApiError(networkMessage);

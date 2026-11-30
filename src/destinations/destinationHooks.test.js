@@ -1,10 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { jsonResponse, mockFetch } from '../testing/mockFetch';
+import { delay, http, HttpResponse } from 'msw';
+import { destinationsEmpty, destinationsFailWith } from '../mocks/scenarios';
+import { server } from '../mocks/server';
 import { useDestination } from './useDestination';
 import { useDestinations } from './useDestinations';
 
 test('the list goes from loading to success', async () => {
-  mockFetch({ '/api/destinations': jsonResponse(200, [{ slug: 'cusco' }]) });
+  server.use(http.get('/api/destinations', () => HttpResponse.json([{ slug: 'cusco' }])));
 
   const { result } = renderHook(() => useDestinations());
 
@@ -14,7 +16,7 @@ test('the list goes from loading to success', async () => {
 });
 
 test('an empty list is the empty state', async () => {
-  mockFetch({ '/api/destinations': jsonResponse(200, []) });
+  server.use(destinationsEmpty());
 
   const { result } = renderHook(() => useDestinations());
 
@@ -22,7 +24,7 @@ test('an empty list is the empty state', async () => {
 });
 
 test('a failing list is the error state', async () => {
-  mockFetch({ '/api/destinations': jsonResponse(500, { message: 'Error simulado del servidor.' }) });
+  server.use(destinationsFailWith(500));
 
   const { result } = renderHook(() => useDestinations());
 
@@ -31,19 +33,27 @@ test('a failing list is the error state', async () => {
 });
 
 test('leaving before the answer does not update anything', async () => {
-  mockFetch({ '/api/destinations': jsonResponse(200, [{ slug: 'cusco' }]) });
+  let requestStarted = false;
+  let requestAborted = false;
+  server.use(
+    http.get('/api/destinations', async (info) => {
+      requestStarted = true;
+      info.request.signal.addEventListener('abort', () => {
+        requestAborted = true;
+      });
+      await delay('infinite');
+    })
+  );
 
   const { unmount } = renderHook(() => useDestinations());
+  await waitFor(() => expect(requestStarted).toBe(true));
   unmount();
 
-  expect(global.fetch.mock.calls[0][1].signal.aborted).toBe(true);
+  await waitFor(() => expect(requestAborted).toBe(true));
 });
 
 test('changing the slug goes back to loading and loads the new one', async () => {
-  mockFetch({
-    '/api/destinations/cusco': jsonResponse(200, { slug: 'cusco' }),
-    '/api/destinations/roma': jsonResponse(200, { slug: 'roma' }),
-  });
+  server.use(http.get('/api/destinations/:slug', (info) => HttpResponse.json({ slug: info.params.slug })));
 
   const { result, rerender } = renderHook((props) => useDestination(props.slug), {
     initialProps: { slug: 'cusco' },
