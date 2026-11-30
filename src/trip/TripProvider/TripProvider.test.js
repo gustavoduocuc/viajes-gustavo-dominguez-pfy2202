@@ -28,6 +28,8 @@ const hotel = {
   roomsAvailable: 8,
   amenities: ['Wifi'],
 };
+const soldOutHotel = { ...hotel, id: 'ht-2', name: 'Hotel Agotado', roomsAvailable: 0 };
+const otherFlight = { ...flight, id: 'fl-3', airline: 'Sky Airline' };
 const romeHotel = { ...hotel, id: 'ht-9', name: 'Trastevere' };
 
 function Consumer() {
@@ -41,7 +43,9 @@ function Consumer() {
       <p>aviso: {trip.notice ? `${trip.notice.previousName}>${trip.notice.newName}` : 'ninguno'}</p>
       <button onClick={() => trip.chooseFlight(cusco, flight)}>vuelo cusco</button>
       <button onClick={() => trip.chooseFlight(cusco, soldOutFlight)}>vuelo agotado</button>
+      <button onClick={() => trip.chooseFlight(cusco, otherFlight)}>otro vuelo cusco</button>
       <button onClick={() => trip.chooseHotel(cusco, hotel)}>hotel cusco</button>
+      <button onClick={() => trip.chooseHotel(cusco, soldOutHotel)}>hotel agotado</button>
       <button onClick={() => trip.chooseHotel(roma, romeHotel)}>hotel roma</button>
       <button onClick={trip.removeFlight}>quitar vuelo</button>
       <button onClick={trip.removeHotel}>quitar hotel</button>
@@ -112,6 +116,39 @@ test('a sold out offer is ignored', () => {
   click('vuelo agotado');
 
   expect(screen.getByText('vuelo: ninguno')).toBeInTheDocument();
+  expect(screen.getByText('elementos: 0')).toBeInTheDocument();
+});
+
+test('a sold out hotel is ignored', () => {
+  renderTrip();
+
+  click('hotel agotado');
+
+  expect(screen.getByText('hotel: ninguno')).toBeInTheDocument();
+  expect(screen.getByText('destino: ninguno')).toBeInTheDocument();
+  expect(screen.getByText('aviso: ninguno')).toBeInTheDocument();
+});
+
+test('choosing another flight of the same destination keeps the hotel without a notice', () => {
+  renderTrip();
+  click('vuelo cusco');
+  click('hotel cusco');
+
+  click('otro vuelo cusco');
+
+  expect(screen.getByText('vuelo: Sky Airline')).toBeInTheDocument();
+  expect(screen.getByText('hotel: Casa Andina')).toBeInTheDocument();
+  expect(screen.getByText('aviso: ninguno')).toBeInTheDocument();
+});
+
+test('clearing the trip stays cleared after remounting', () => {
+  const view = renderTrip();
+  click('vuelo cusco');
+  click('vaciar');
+  view.unmount();
+
+  renderTrip();
+
   expect(screen.getByText('elementos: 0')).toBeInTheDocument();
 });
 
