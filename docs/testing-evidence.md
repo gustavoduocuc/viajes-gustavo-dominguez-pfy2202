@@ -118,3 +118,7 @@ Para comprobar que las pruebas detectan fallos, cambié a propósito el total es
 Así se ve el resultado completo de `npm run cy:run`, con los 8 archivos y 28 casos en verde:
 
 ![Resultado de cypress run en la terminal](screenshots/cypress-run-terminal.jpg)
+
+Y así se ven las pruebas en verde en el modo interactivo (`npm run cy:open`):
+
+![Cypress en modo interactivo con las pruebas en verde](screenshots/cypress-open.jpg)
