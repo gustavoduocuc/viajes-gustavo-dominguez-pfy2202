@@ -102,7 +102,7 @@ Además de las pruebas en navegador, la app tiene pruebas unitarias y de compone
 
 ## Pruebas E2E con Cypress
 
-Seis archivos de prueba con 27 casos recorren la app real en un navegador, con el MSW del navegador como backend. Pasan todos con `npm run test:e2e`, sin esperas fijas y cada caso por separado.
+Seis recorridos principales, más una prueba de carga y otra del comando que simula fallos, suman 28 casos y recorren la app real en un navegador, con el MSW del navegador como backend. Pasan todos con `npm run test:e2e`, sin esperas fijas y cada caso por separado.
 
 | Archivo | Qué comprueba |
 |---|---|
@@ -114,3 +114,7 @@ Seis archivos de prueba con 27 casos recorren la app real en un navegador, con e
 | `navigation` | 404 con enlace de vuelta, atrás y adelante, y ruta anidada directa |
 
 Para comprobar que las pruebas detectan fallos, cambié a propósito el total esperado de «Mi viaje»: la prueba falló y dejó su captura; al restaurarlo volvió a pasar.
+
+Así se ve el resultado completo de `npm run cy:run`, con los 8 archivos y 28 casos en verde:
+
+![Resultado de cypress run en la terminal](screenshots/cypress-run-terminal.jpg)
