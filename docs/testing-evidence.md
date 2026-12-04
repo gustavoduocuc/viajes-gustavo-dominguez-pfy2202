@@ -100,9 +100,9 @@ Además de las pruebas en navegador, la app tiene pruebas unitarias y de compone
 |---|---|
 | ![Resumen de las pruebas](screenshots/pruebas-resumen.jpg) | [Informe completo por archivo](screenshots/cobertura-tabla.jpg) |
 
-## Pruebas E2E con Cypress
+## Pruebas E2E
 
-Seis recorridos principales, más una prueba de carga y otra del comando que simula fallos, suman 28 casos y recorren la app real en un navegador, con el MSW del navegador como backend. Pasan todos con `npm run test:e2e`, sin esperas fijas y cada caso por separado.
+Cypress recorre la app real en un navegador, con el MSW del navegador como backend: seis recorridos principales, más una prueba de carga y otra del comando que simula fallos, suman 8 archivos y 28 casos. Se ejecutan con `npm run test:e2e` (o `npm run cy:open` en modo interactivo) y pasan todos, sin esperas fijas y cada caso por separado.
 
 | Archivo | Qué comprueba |
 |---|---|
@@ -112,6 +112,8 @@ Seis recorridos principales, más una prueba de carga y otra del comando que sim
 | `sold-out-and-empty` | Vuelo y hotel agotados no se pueden elegir; Isla de Pascua muestra el estado vacío |
 | `backend-errors` | Error de destinos, de GraphQL (con las pestañas visibles) y del detalle |
 | `navigation` | 404 con enlace de vuelta, atrás y adelante, y ruta anidada directa |
+| `home` | La Home carga con el `h1`, muestra destinos de la API simulada y registra el service worker |
+| `backend-failure-command` | El comando que simula fallos funciona, no afecta si no se usa y rechaza un tipo desconocido |
 
 Para comprobar que las pruebas detectan fallos, cambié a propósito el total esperado de «Mi viaje»: la prueba falló y dejó su captura; al restaurarlo volvió a pasar.
 

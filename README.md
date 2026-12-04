@@ -146,11 +146,15 @@ Para probar cómo reacciona la app cuando algo falla, en desarrollo (`npm start`
 `mockFail` admite un valor a la vez; quítalo con `localStorage.removeItem('mockFail')`.
 En el sitio publicado estos mecanismos están desactivados: `/destinos/error-500` se trata como un destino que no existe.
 
-## Pruebas unitarias
+## Pruebas
+
+La app se prueba en dos niveles: pruebas unitarias y de componentes con Jest, React Testing Library y MSW, y pruebas E2E con Cypress. El detalle y las capturas están en [docs/testing-evidence.md](docs/testing-evidence.md).
+
+### Pruebas unitarias
 
 Las pruebas usan **Jest**, **React Testing Library** y **MSW**. Cada prueba vive junto al archivo que prueba (`Componente.test.js`) y las consultas son por rol, texto o etiqueta, como las usaría una persona.
 
-Hoy son 57 suites con 300 pruebas.
+Hoy son 57 suites con 300 pruebas, con una cobertura de 100 % en sentencias, funciones y líneas (umbral exigido: 90 %).
 
 ```bash
 npm test                     # modo interactivo (vuelve a correr al guardar)
@@ -160,7 +164,7 @@ npm run test:coverage        # una pasada con informe de cobertura (suite comple
 
 La cobertura solo es válida con la suite completa: si ejecutas un archivo suelto con `--coverage`, el umbral va a fallar porque el resto no se mide.
 
-### Cómo se simula el backend
+#### Cómo se simula el backend
 
 Ninguna prueba reemplaza `fetch` ni mockea módulos propios: **la red se simula solo con MSW**, con los mismos handlers que usa la app en el navegador (`src/mocks/handlers.js`).
 
@@ -176,7 +180,7 @@ server.use(neverResponds('GetFlights'));    // la consulta de vuelos queda carga
 - **Sin esperas:** en las pruebas los retardos de los handlers son 0, así que la suite corre en unos 6 segundos.
 - **Render:** `renderWithProviders` (en `src/testing/`) monta la app en la ruta que indiques, con un cliente de Apollo nuevo en cada prueba para que no compartan caché.
 
-### Cobertura
+#### Cobertura
 
 Resultado de `npm run test:coverage` sobre el código de la app (se excluyen solo el arranque del navegador, los ayudantes de prueba y el servidor de pruebas):
 
@@ -187,21 +191,20 @@ Resultado de `npm run test:coverage` sobre el código de la app (se excluyen sol
 
 Si la cobertura baja de ese umbral, el comando falla y también el despliegue, que corre las pruebas antes de compilar. La captura del informe está en [docs/screenshots/cobertura-tabla.jpg](docs/screenshots/cobertura-tabla.jpg) y el detalle, en [docs/testing-evidence.md](docs/testing-evidence.md).
 
-### Cómo se escribieron
+#### Cómo se escribieron
 
 El código nuevo y las correcciones se hicieron con TDD: se anotan los casos de simple a complejo, se escribe una prueba que falla, se hace lo mínimo para que pase, se limpia y se revisa qué sigue, con un commit por cada prueba en verde. Se avanza de adentro hacia afuera: funciones puras, luego hooks y providers, luego componentes y por último páginas y rutas. Los nombres de las pruebas describen reglas del negocio («shows», «filters», «keeps») y cada una sigue el orden preparar, actuar y comprobar. Nunca se borra ni se debilita una prueba para que algo pase: si falla, se corrige el código.
 
-## Pruebas E2E con Cypress
+### Pruebas E2E (Cypress)
 
-Además de las pruebas unitarias, los recorridos principales se prueban de punta a punta con [Cypress](https://www.cypress.io/) sobre la app real, con el mismo MSW del navegador que usa el sitio.
+Los recorridos principales se prueban de punta a punta con [Cypress](https://www.cypress.io/) sobre la app real, en un navegador y con el mismo MSW del navegador que usa el sitio. Son 8 archivos con 28 casos que simulan acciones de una persona: navegar, filtrar, elegir, recargar, vaciar y volver atrás.
 
 ```bash
 npm run test:e2e   # levanta la app en la raíz, corre todo en headless y la apaga
 npm run cy:open    # modo interactivo (con la app corriendo: npm run start:e2e)
-npm run lint       # incluye las pruebas de cypress/
 ```
 
-| Prueba | Recorrido |
+| Archivo | Recorrido |
 |---|---|
 | `explore-destinations` | Inicio → Destinos, filtros por región y país, y limpiar filtros |
 | `destination-offers` | Detalle de Cusco, vuelos con filtro por fecha y hoteles «solo disponibles» |
@@ -209,8 +212,18 @@ npm run lint       # incluye las pruebas de cypress/
 | `sold-out-and-empty` | Ofertas agotadas con «Elegir» deshabilitado y destino sin ofertas |
 | `backend-errors` | Fallo de la lista de destinos, de GraphQL y del detalle |
 | `navigation` | Página no encontrada, atrás y adelante, y ruta anidada directa |
+| `home` | La Home carga, muestra destinos de la API simulada y registra el service worker |
+| `backend-failure-command` | El comando que simula fallos (`cy.simulateBackendFailure`) |
 
-Cada prueba es independiente y no usa esperas fijas. Los fallos del backend se piden con `localStorage.mockFail` (ver «Errores simulados»), así que `test:e2e` usa el servidor de desarrollo. El workflow «Pruebas E2E» las corre en cada pull request y en `main`, y no condiciona la publicación del sitio.
+**Cómo se simulan los errores.** El backend es siempre el MSW del navegador; las pruebas no reemplazan respuestas. Para provocar un fallo, `cy.simulateBackendFailure('destinations')` o `('graphql')` fija `localStorage.mockFail` antes de que arranque la app (ver «Errores simulados»), y `/destinos/error-500` abre un detalle que falla. Por eso `test:e2e` usa el servidor de desarrollo, donde esos mecanismos están activos.
+
+Cada prueba es independiente y no usa esperas fijas. El workflow «Pruebas E2E» las corre en cada pull request y en `main`, y no condiciona la publicación del sitio.
+
+### Calidad de código
+
+```bash
+npm run lint   # ESLint sobre src/ y cypress/, sin permitir ningún warning
+```
 
 ## Estructura de carpetas
 
@@ -227,6 +240,9 @@ src/
   shell/        estructura de la app y menú de secciones
   trip/         estado de Mi viaje, cálculos, almacenamiento y pantalla
   ui/           componentes base (botón, tarjeta, campos, estados)
+cypress/
+  e2e/          pruebas E2E (*.cy.js), una por recorrido
+  support/      comandos de Testing Library y simulateBackendFailure
 public/         HTML base, worker de la API mock
 scripts/        copia index.html a 404.html tras el build
 docs/           evidencia de pruebas y capturas
