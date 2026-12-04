@@ -1,0 +1,21 @@
+{
+  "files": {
+    "main.css": "/viajes-gustavo-dominguez-pfy2202/static/css/main.575631d4.css",
+    "main.js": "/viajes-gustavo-dominguez-pfy2202/static/js/main.4b4b385f.js",
+    "static/js/376.d9ff1598.chunk.js": "/viajes-gustavo-dominguez-pfy2202/static/js/376.d9ff1598.chunk.js",
+    "static/js/453.62c4e583.chunk.js": "/viajes-gustavo-dominguez-pfy2202/static/js/453.62c4e583.chunk.js",
+    "static/js/699.9d1702ef.chunk.js": "/viajes-gustavo-dominguez-pfy2202/static/js/699.9d1702ef.chunk.js",
+    "static/js/966.482b2fe5.chunk.js": "/viajes-gustavo-dominguez-pfy2202/static/js/966.482b2fe5.chunk.js",
+    "index.html": "/viajes-gustavo-dominguez-pfy2202/index.html",
+    "main.575631d4.css.map": "/viajes-gustavo-dominguez-pfy2202/static/css/main.575631d4.css.map",
+    "main.4b4b385f.js.map": "/viajes-gustavo-dominguez-pfy2202/static/js/main.4b4b385f.js.map",
+    "376.d9ff1598.chunk.js.map": "/viajes-gustavo-dominguez-pfy2202/static/js/376.d9ff1598.chunk.js.map",
+    "453.62c4e583.chunk.js.map": "/viajes-gustavo-dominguez-pfy2202/static/js/453.62c4e583.chunk.js.map",
+    "699.9d1702ef.chunk.js.map": "/viajes-gustavo-dominguez-pfy2202/static/js/699.9d1702ef.chunk.js.map",
+    "966.482b2fe5.chunk.js.map": "/viajes-gustavo-dominguez-pfy2202/static/js/966.482b2fe5.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.575631d4.css",
+    "static/js/main.4b4b385f.js"
+  ]
+}
