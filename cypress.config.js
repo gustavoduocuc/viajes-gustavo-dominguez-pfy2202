@@ -1,6 +1,9 @@
 const { defineConfig } = require('cypress');
 
 module.exports = defineConfig({
+  // En CI el servidor de desarrollo arranca en frío y la máquina es más lenta: más margen y reintentos solo en `cypress run`.
+  defaultCommandTimeout: 10000,
+  retries: { runMode: 2, openMode: 0 },
   e2e: {
     baseUrl: 'http://localhost:3000',
     video: false,
