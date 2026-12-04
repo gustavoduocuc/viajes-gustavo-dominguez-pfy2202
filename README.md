@@ -191,6 +191,27 @@ Si la cobertura baja de ese umbral, el comando falla y también el despliegue, q
 
 El código nuevo y las correcciones se hicieron con TDD: se anotan los casos de simple a complejo, se escribe una prueba que falla, se hace lo mínimo para que pase, se limpia y se revisa qué sigue, con un commit por cada prueba en verde. Se avanza de adentro hacia afuera: funciones puras, luego hooks y providers, luego componentes y por último páginas y rutas. Los nombres de las pruebas describen reglas del negocio («shows», «filters», «keeps») y cada una sigue el orden preparar, actuar y comprobar. Nunca se borra ni se debilita una prueba para que algo pase: si falla, se corrige el código.
 
+## Pruebas E2E con Cypress
+
+Además de las pruebas unitarias, los recorridos principales se prueban de punta a punta con [Cypress](https://www.cypress.io/) sobre la app real, con el mismo MSW del navegador que usa el sitio.
+
+```bash
+npm run test:e2e   # levanta la app en la raíz, corre todo en headless y la apaga
+npm run cy:open    # modo interactivo (con la app corriendo: npm run start:e2e)
+npm run lint       # incluye las pruebas de cypress/
+```
+
+| Prueba | Recorrido |
+|---|---|
+| `explore-destinations` | Inicio → Destinos, filtros por región y país, y limpiar filtros |
+| `destination-offers` | Detalle de Cusco, vuelos con filtro por fecha y hoteles «solo disponibles» |
+| `plan-trip` | Elegir vuelo y hotel, contador, «Mi viaje» (7 noches, 1085 US$), recargar y vaciar |
+| `sold-out-and-empty` | Ofertas agotadas con «Elegir» deshabilitado y destino sin ofertas |
+| `backend-errors` | Fallo de la lista de destinos, de GraphQL y del detalle |
+| `navigation` | Página no encontrada, atrás y adelante, y ruta anidada directa |
+
+Cada prueba es independiente y no usa esperas fijas. Los fallos del backend se piden con `localStorage.mockFail` (ver «Errores simulados»), así que `test:e2e` usa el servidor de desarrollo. El workflow «Pruebas E2E» las corre en cada pull request y en `main`, y no condiciona la publicación del sitio.
+
 ## Estructura de carpetas
 
 ```

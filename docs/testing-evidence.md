@@ -99,3 +99,26 @@ Además de las pruebas en navegador, la app tiene pruebas unitarias y de compone
 | Resumen | Tabla de cobertura |
 |---|---|
 | ![Resumen de las pruebas](screenshots/pruebas-resumen.jpg) | [Informe completo por archivo](screenshots/cobertura-tabla.jpg) |
+
+## Pruebas E2E con Cypress
+
+Seis recorridos principales, más una prueba de carga y otra del comando que simula fallos, suman 28 casos y recorren la app real en un navegador, con el MSW del navegador como backend. Pasan todos con `npm run test:e2e`, sin esperas fijas y cada caso por separado.
+
+| Archivo | Qué comprueba |
+|---|---|
+| `explore-destinations` | 8 destinos; Europa deja 2, Perú deja 1 y «Limpiar filtros» los restaura |
+| `destination-offers` | Cusco con país y actividades, 3 vuelos que pasan a 2 desde el 2027-04-02 y 3 hoteles que pasan a 2 con «Solo disponibles» |
+| `plan-trip` | Contador 2, 7 noches, total de 1085 US$, el viaje sigue tras recargar y «Vaciar viaje» lo deja vacío |
+| `sold-out-and-empty` | Vuelo y hotel agotados no se pueden elegir; Isla de Pascua muestra el estado vacío |
+| `backend-errors` | Error de destinos, de GraphQL (con las pestañas visibles) y del detalle |
+| `navigation` | 404 con enlace de vuelta, atrás y adelante, y ruta anidada directa |
+
+Para comprobar que las pruebas detectan fallos, cambié a propósito el total esperado de «Mi viaje»: la prueba falló y dejó su captura; al restaurarlo volvió a pasar.
+
+Así se ve el resultado completo de `npm run cy:run`, con los 8 archivos y 28 casos en verde:
+
+![Resultado de cypress run en la terminal](screenshots/cypress-run-terminal.jpg)
+
+Y así se ven las pruebas en verde en el modo interactivo (`npm run cy:open`):
+
+![Cypress en modo interactivo con las pruebas en verde](screenshots/cypress-open.jpg)
