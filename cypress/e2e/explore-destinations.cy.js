@@ -1,6 +1,10 @@
 // TODO: from Home the menu leads to the 8 destinations loaded from the REST mock;
 // filtering by region and by country reduces the cards; clearing an empty result restores them all.
 
+function destinationCards() {
+  return cy.findByRole('main').findAllByRole('link');
+}
+
 describe('The Explore Destinations journey', () => {
   beforeEach(() => {
     cy.visit('/');
@@ -11,7 +15,7 @@ describe('The Explore Destinations journey', () => {
     cy.location('pathname').should('eq', '/destinos');
 
     cy.findByText('8 destinos').should('be.visible');
-    cy.findAllByRole('heading', { level: 2 }).should('have.length', 8);
+    destinationCards().should('have.length', 8);
   });
 
   it('reduces the cards when filtering by region', () => {
@@ -20,7 +24,7 @@ describe('The Explore Destinations journey', () => {
     cy.findByLabelText('Región').select('Europa');
 
     cy.findByText('2 destinos').should('be.visible');
-    cy.findAllByRole('heading', { level: 2 }).should('have.length', 2);
+    destinationCards().should('have.length', 2);
     cy.findByRole('heading', { name: 'Roma' }).should('be.visible');
     cy.findByRole('heading', { name: 'Barcelona' }).should('be.visible');
   });
@@ -43,6 +47,6 @@ describe('The Explore Destinations journey', () => {
     cy.findByRole('button', { name: 'Limpiar filtros' }).click();
 
     cy.findByText('8 destinos').should('be.visible');
-    cy.findAllByRole('heading', { level: 2 }).should('have.length', 8);
+    destinationCards().should('have.length', 8);
   });
 });

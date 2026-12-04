@@ -16,13 +16,13 @@ describe('The Plan Trip journey', () => {
   it('reflects the chosen flight and hotel in the menu counter', () => {
     chooseFlightAndHotel();
 
-    menuLink(/Mi viaje/).should('contain.text', '2');
+    menuLink('Mi viaje 2 elementos en el viaje').should('be.visible');
   });
 
   it('shows both parts, the nights and the expected total in My Trip', () => {
     chooseFlightAndHotel();
 
-    menuLink(/Mi viaje/).click();
+    menuLink('Mi viaje 2 elementos en el viaje').click();
 
     cy.location('pathname').should('eq', '/mi-viaje');
     cy.findByText('LATAM').should('be.visible');
@@ -33,7 +33,7 @@ describe('The Plan Trip journey', () => {
 
   it('keeps the trip after reloading the page', () => {
     chooseFlightAndHotel();
-    menuLink(/Mi viaje/).click();
+    menuLink('Mi viaje 2 elementos en el viaje').click();
 
     cy.reload();
 
@@ -43,7 +43,7 @@ describe('The Plan Trip journey', () => {
 
   it('shows the empty state after clearing the trip', () => {
     chooseFlightAndHotel();
-    menuLink(/Mi viaje/).click();
+    menuLink('Mi viaje 2 elementos en el viaje').click();
 
     cy.findByRole('button', { name: 'Vaciar viaje' }).click();
 

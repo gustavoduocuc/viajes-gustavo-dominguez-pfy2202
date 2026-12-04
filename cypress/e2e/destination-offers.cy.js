@@ -1,6 +1,10 @@
 // TODO: opening Cusco shows its country and activities; the Flights tab lists price, dates and availability and
 // a departure date filter changes the list; the Hotels tab hides sold out hotels with "Solo disponibles".
 
+function offerButtons() {
+  return cy.findAllByRole('button', { name: /^Elegir (vuelo|hotel) / });
+}
+
 describe('The Destination Offers journey', () => {
   beforeEach(() => {
     cy.visit('/destinos');
@@ -18,7 +22,7 @@ describe('The Destination Offers journey', () => {
     cy.findByRole('navigation', { name: 'Secciones del destino' }).findByRole('link', { name: 'Vuelos' }).click();
 
     cy.location('pathname').should('eq', '/destinos/cusco/vuelos');
-    cy.findAllByRole('heading', { level: 3 }).should('have.length', 3);
+    offerButtons().should('have.length', 3);
     cy.findByRole('heading', { name: 'LATAM' })
       .closest('article')
       .within(() => {
@@ -31,22 +35,22 @@ describe('The Destination Offers journey', () => {
 
   it('changes the flights list when filtering by departure date', () => {
     cy.findByRole('navigation', { name: 'Secciones del destino' }).findByRole('link', { name: 'Vuelos' }).click();
-    cy.findAllByRole('heading', { level: 3 }).should('have.length', 3);
+    offerButtons().should('have.length', 3);
 
     cy.findByLabelText('Salida desde').type('2027-04-02');
 
-    cy.findAllByRole('heading', { level: 3 }).should('have.length', 2);
+    offerButtons().should('have.length', 2);
     cy.findByRole('heading', { name: 'LATAM' }).should('not.exist');
   });
 
   it('hides sold out hotels when only available ones are requested', () => {
     cy.findByRole('navigation', { name: 'Secciones del destino' }).findByRole('link', { name: 'Hoteles' }).click();
-    cy.findAllByRole('heading', { level: 3 }).should('have.length', 3);
+    offerButtons().should('have.length', 3);
     cy.findByText('Agotado').should('be.visible');
 
     cy.findByLabelText('Solo disponibles').check();
 
-    cy.findAllByRole('heading', { level: 3 }).should('have.length', 2);
+    offerButtons().should('have.length', 2);
     cy.findByText('Agotado').should('not.exist');
   });
 });

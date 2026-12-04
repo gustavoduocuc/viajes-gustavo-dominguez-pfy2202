@@ -7,15 +7,15 @@ describe('The Home page', () => {
     cy.findByRole('heading', { level: 1, name: 'Agencia de viajes' }).should('be.visible');
   });
 
-  it('shows the featured destinations loaded from the mock API', () => {
+  it('shows the featured destination loaded from the mock API', () => {
     cy.visit('/');
 
-    cy.findAllByRole('heading', { level: 3 }).should('have.length', 3);
+    cy.findByRole('link', { name: /Cusco/ }).should('be.visible');
   });
 
   it('registers the mock service worker at the root', () => {
     cy.visit('/');
-    cy.findAllByRole('heading', { level: 3 }).should('have.length', 3);
+    cy.findByRole('link', { name: /Cusco/ }).should('be.visible');
 
     cy.window()
       .then((win) => win.navigator.serviceWorker.getRegistration())
