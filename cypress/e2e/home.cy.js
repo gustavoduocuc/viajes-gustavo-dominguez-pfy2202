@@ -18,9 +18,7 @@ describe('The Home page', () => {
     cy.findByRole('link', { name: /Cusco/ }).should('be.visible');
 
     cy.window()
-      .then((win) => win.navigator.serviceWorker.getRegistration())
-      .then((registration) => {
-        expect(registration.active.scriptURL).to.eq('http://localhost:3000/mockServiceWorker.js');
-      });
+      .its('navigator.serviceWorker.controller.scriptURL')
+      .should('eq', 'http://localhost:3000/mockServiceWorker.js');
   });
 });

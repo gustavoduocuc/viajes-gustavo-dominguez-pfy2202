@@ -14,4 +14,13 @@ describe('The backend failure command', () => {
 
     cy.findByText('8 destinos').should('be.visible');
   });
+
+  it('rejects a failure kind it does not know', () => {
+    cy.on('fail', (error) => {
+      expect(error.message).to.contain('kind must be one of destinations, graphql');
+      return false;
+    });
+
+    cy.simulateBackendFailure('unknown');
+  });
 });
